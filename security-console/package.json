@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "vite",
-    "dev:server": "tsx watch server/index.ts",
+    "dev:server": "tsx watch --env-file-if-exists=.env server/index.ts",
     "build": "tsc -b && vite build",
-    "start": "STAGING_BASE_URL=${STAGING_BASE_URL:-} node --import tsx server/index.ts",
+    "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "guard:test": "tsx server/stagingGuard.test.ts",
     "lint": "oxlint",
     "preview": "vite preview"

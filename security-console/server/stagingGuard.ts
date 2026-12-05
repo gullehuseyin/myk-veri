@@ -26,7 +26,15 @@ export type StagingGuardResult =
   | { ok: true; normalized: string }
   | { ok: false; reason: string }
 
-export function assertStagingBaseUrl(raw: string | undefined): StagingGuardResult {
+export type StagingGuardOptions = {
+  /** Skip hostname staging hints; still blocks obvious prod patterns. Use only for read-only prod QA. */
+  relaxed?: boolean
+}
+
+export function assertStagingBaseUrl(
+  raw: string | undefined,
+  options: StagingGuardOptions = {},
+): StagingGuardResult {
   if (!raw || !raw.trim()) {
     return { ok: false, reason: 'STAGING_BASE_URL is not set' }
   }
@@ -58,7 +66,8 @@ export function assertStagingBaseUrl(raw: string | undefined): StagingGuardResul
     return { ok: false, reason: 'STAGING_BASE_URL hostname looks like production' }
   }
 
-  const allowed = ALLOWED_HINTS.some((hint) => host.includes(hint))
+  const allowed =
+    options.relaxed || ALLOWED_HINTS.some((hint) => host.includes(hint))
   if (!allowed) {
     return {
       ok: false,

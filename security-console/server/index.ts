@@ -15,9 +15,15 @@ import { CONTROL_PACKAGES } from './controlPackages.ts'
 
 const PORT = Number(process.env.PORT ?? 8787)
 
+function stagingGuardRelaxed(): boolean {
+  const v = process.env.STAGING_GUARD_RELAXED?.trim().toLowerCase()
+  return v === '1' || v === 'true' || v === 'yes'
+}
+
 function getStagingConfig() {
-  const check = assertStagingBaseUrl(process.env.STAGING_BASE_URL)
-  return check
+  return assertStagingBaseUrl(process.env.STAGING_BASE_URL, {
+    relaxed: stagingGuardRelaxed(),
+  })
 }
 
 const app = express()
@@ -50,7 +56,9 @@ app.get('/api/settings', (_req, res) => {
     stagingBaseUrl: staging.ok ? maskStagingUrl(staging.normalized) : null,
     stagingConfigured: staging.ok,
     stagingError: staging.ok ? null : staging.reason,
-    allowlistHint: 'Set STAGING_BASE_URL to a staging/test host only',
+    allowlistHint: stagingGuardRelaxed()
+      ? 'Relaxed guard: use read-only QA on production hosts'
+      : 'Set STAGING_BASE_URL to a staging/test host only',
   })
 })
 
